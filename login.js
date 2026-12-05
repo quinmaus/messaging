@@ -1,0 +1,41 @@
+"use strict";
+
+const account = document.getElementById("account");
+const heading = document.getElementById("heading");
+const signIn = document.getElementById("sign-in");
+const signOut = document.getElementById("sign-out");
+const status = document.getElementById("status");
+
+function showError(error) {
+  status.textContent = error.message;
+  status.hidden = false;
+  signIn.hidden = false;
+  signIn.disabled = false;
+}
+
+signIn.addEventListener("click", () => {
+  signIn.disabled = true;
+  cmSession.start().catch(showError);
+});
+signOut.addEventListener("click", async () => {
+  signOut.disabled = true;
+  try {
+    await cmSession.request("signout");
+  } finally {
+    cmSession.clear();
+    location.reload();
+  }
+});
+cmSession.load().then(session => {
+  if (!session) {
+    signIn.hidden = false;
+    return;
+  }
+  if (document.documentElement.dataset.app !== "messaging") {
+    heading.textContent = "Signed in to CM Apps";
+  }
+  account.textContent = session.email;
+  signOut.hidden = false;
+  window.openChecklist?.();
+  window.openMessaging();
+}).catch(showError);
